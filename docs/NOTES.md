@@ -35,3 +35,8 @@ Simple luminance keyer effect plugin for Resolume Arena/Avenue, built on the off
 - Arena's REST API has no way to apply a preset to an effect already on a layer (only to add a
   new effect with one), so what Arena does with a control a preset leaves out (Show Matte here)
   when applied to an existing effect has not been checked.
+- **The macOS release job broke on the runner's newer cargo**, not on anything in 1.3.7: pipl
+  writes the Adobe PiPL at `OUT_DIR/../../../lumakey-adobe.rsrc`, newer cargo puts OUT_DIR one
+  level deeper, so the file landed in `target/<triple>/release/build/` and `bundle.sh`'s `cp`
+  failed. `bundle.sh` now finds it. Cargo 1.98 on the Mac still writes the old place, so a
+  local build would never have shown it.

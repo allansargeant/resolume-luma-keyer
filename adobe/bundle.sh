@@ -26,8 +26,10 @@ fi
 # The PiPL. pipl's build script writes it to OUT_DIR/../../../<crate>.rsrc, which
 # is <target>/<triple>/release/ only for as long as cargo keeps OUT_DIR exactly
 # three levels down. The CI runner's newer cargo stopped doing that on
-# 2026-11-28 (v1.3.7's first build: the build passed, then cp found no .rsrc),
-# while 1.98 here still did. So look for it rather than assume the path, and
+# 2026-11-28 (v1.3.7's first build: the build passed, then cp found no .rsrc):
+# OUT_DIR went one level deeper and the PiPL landed in
+# <target>/<triple>/release/build/. Cargo 1.98 on the Mac still used the old
+# place. So look for it rather than assume the path, and
 # say what happened if it is nowhere.
 find_rsrc() {
     local f
