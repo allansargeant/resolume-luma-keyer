@@ -23,6 +23,30 @@ else
     cargo build
 fi
 
+# The PiPL. pipl's build script writes it to OUT_DIR/../../../<crate>.rsrc, which
+# is <target>/<triple>/release/ only for as long as cargo keeps OUT_DIR exactly
+# three levels down. The CI runner's newer cargo stopped doing that on
+# 2026-11-28 (v1.3.7's first build: the build passed, then cp found no .rsrc),
+# while 1.98 here still did. So look for it rather than assume the path, and
+# say what happened if it is nowhere.
+find_rsrc() {
+    local f
+    f="$(find "$1" -maxdepth 4 -name "$BIN_RSRC" -type f -print 2>/dev/null | head -1)"
+    if [ -z "$f" ]; then
+        # Anywhere under the target dir, as long as the content is a PiPL: the
+        # file is identical for both triples.
+        f="$(find "$TARGET" -name "$BIN_RSRC" -type f -print 2>/dev/null | head -1)"
+    fi
+    if [ -z "$f" ]; then
+        echo "no $BIN_RSRC anywhere under $TARGET ($(cargo --version)): pipl writes" >&2
+        echo "it at OUT_DIR/../../../. Every .rsrc there:" >&2
+        find "$TARGET" -name '*.rsrc' >&2
+        exit 1
+    fi
+    echo "PiPL: $f" >&2
+    echo "$f"
+}
+
 OUT="$TARGET/$PROFILE/$NAME.plugin"
 rm -rf "$OUT"
 mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
@@ -33,12 +57,13 @@ printf 'eFKTFXTC' > "$OUT/Contents/PkgInfo"
 /usr/libexec/PlistBuddy -c 'add CFBundleIdentifier string com.stoatworks.lumakey.adobe' "$OUT/Contents/Info.plist"
 
 if [ "$PROFILE" = "release" ]; then
-    cp "$TARGET/x86_64-apple-darwin/release/$BIN_RSRC" "$OUT/Contents/Resources/$NAME.rsrc"
+    # Either target's PiPL will do: build.rs declares both Mac entry points.
+    cp "$(find_rsrc "$TARGET/x86_64-apple-darwin/release")" "$OUT/Contents/Resources/$NAME.rsrc"
     lipo "$TARGET/aarch64-apple-darwin/release/$BIN_LIB" \
          "$TARGET/x86_64-apple-darwin/release/$BIN_LIB" \
          -create -output "$OUT/Contents/MacOS/$NAME"
 else
-    cp "$TARGET/$PROFILE/$BIN_RSRC" "$OUT/Contents/Resources/$NAME.rsrc"
+    cp "$(find_rsrc "$TARGET/$PROFILE")" "$OUT/Contents/Resources/$NAME.rsrc"
     cp "$TARGET/$PROFILE/$BIN_LIB" "$OUT/Contents/MacOS/$NAME"
 fi
 
