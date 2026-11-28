@@ -17,3 +17,21 @@ Simple luminance keyer effect plugin for Resolume Arena/Avenue, built on the off
 - Release workflow is Windows + macOS only (no Linux — Resolume doesn't run on Linux), unlike the **ci intel mac runners** (working-practice note, kept in Claude memory) pattern; macOS is a single universal job, not split arch jobs.
 - Verified: builds clean locally + CI, bundle exports plugMain, universal. **Run inside Resolume on real content** as of 2026-08-02 (Allan's own report) — the earlier "not visually verified inside Resolume" is retired. An agent still can't drive the app itself; host verification comes from Allan.
 - Standard AI-disclaimer applies (code plugin, like zero-eq etc — see **disclaimer scope** (working-practice note, kept in Claude memory)).
+
+## 2026-11-28: Show Matte and Arena presets (1.3.7)
+
+- **Show Matte** added in every build (FFGL, OpenFX, Adobe, demo, FxPlug source). It is the
+  control operators ask for first in any keyer: the soft edge and grey patches are invisible
+  over a dark layer and obvious in the matte. Checked in Arena 7.29 by a contact sheet of
+  candidate settings, and in OpenFX with ofxprobe (dark pixel to opaque black, grey to white).
+  The FxPlug edit has never been compiled: no SDK on this Mac.
+- **Six Arena-native presets** via the fleet kit (second plugin after Porthole). The values
+  came from a contact sheet of their mattes over a test picture (a skyline, a gradient sky,
+  grey swatches), not from guesses. `arena_presets.py check`: all listed, all applied exactly.
+- Wiring it in found two kit bugs that Porthole's layout had hidden, both fixed in the
+  backend: the generated file included `ArenaPresets.h` by a bare name, and this repo has no
+  `source/` include directory; and the presets glob was only registered when `presets/arena`
+  already existed at first configure, so a fresh build tree compiled in nothing.
+- Arena's REST API has no way to apply a preset to an effect already on a layer (only to add a
+  new effect with one), so what Arena does with a control a preset leaves out (Show Matte here)
+  when applied to an existing effect has not been checked.

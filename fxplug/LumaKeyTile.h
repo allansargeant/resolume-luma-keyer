@@ -27,6 +27,7 @@ struct TileState
 	float threshold;
 	float softness;
 	uint32_t invert;// not bool: fixed width, no padding surprises across the blob
+	uint32_t matte; // Show Matte, the same way
 };
 
 /// The whole render, over one tile. FxPlug images are premultiplied.
@@ -50,7 +51,7 @@ inline void keyTile( const uint8_t* srcBase, size_t srcStride, Layout srcLayout,
 			float out[ 4 ];
 			keyPixel( in[ 0 ], in[ 1 ], in[ 2 ], in[ 3 ],
 					  state.threshold, state.softness, state.invert != 0, /*premultiplied*/ true,
-					  out[ 0 ], out[ 1 ], out[ 2 ], out[ 3 ] );
+					  out[ 0 ], out[ 1 ], out[ 2 ], out[ 3 ], state.matte != 0 );
 
 			fxsurface::writePixel( dstRow + size_t( x ) * dstBpp, dstLayout, out );
 		}

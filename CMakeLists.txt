@@ -45,9 +45,16 @@ add_library(LumaKey MODULE
     source/Diag.cpp
     source/LumaKey.h
     source/LumaKey.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 )
 
 target_link_libraries(LumaKey PRIVATE ffgl::sdk)
+
+# Arena-native presets: presets/arena/ is compiled in, and the plugin writes it
+# into Resolume's Presets folder on first load. See source/ArenaPresets.h.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(LumaKey "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" LK01)
 
 # On Windows/Linux the SDK headers we include pull in <GL/glew.h>. The SDK links
 # GLEW privately, so we need it on this target too for the include path (and the

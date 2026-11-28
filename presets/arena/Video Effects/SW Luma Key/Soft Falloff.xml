@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Soft Falloff" uniqueId="LK01" className="SW Luma Key">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW Luma Key" type="DryWetEffect" uniqueTypeId="LK01" uniqueId="2260236070656" baseType="DryWetEffect">
+    <Params name="Params">
+      <ParamRange name="Opacity" T="DOUBLE" default="1" value="1">
+        <PhaseSourceStatic name="PhaseSourceStatic"/>
+      </ParamRange>
+    </Params>
+    <RenderPass name="SW Luma Key" type="FFGLEffect" uniqueTypeId="LK01" uniqueId="5254099023299" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamRange name="Threshold" T="DOUBLE" default="0.15000000596046448" value="0.35">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Softness" T="DOUBLE" default="0.10000000149011612" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <Param name="Invert" T="BOOL" default="0" value="0"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="LK01"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>

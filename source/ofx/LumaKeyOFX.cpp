@@ -35,6 +35,7 @@ constexpr const char* kPluginDescription =
 constexpr const char* kParamThreshold = "threshold";
 constexpr const char* kParamSoftness  = "softness";
 constexpr const char* kParamInvert    = "invert";
+constexpr const char* kParamMatte     = "matte";
 
 class LumaKeyProcessorBase : public OFX::ImageProcessor
 {
@@ -48,11 +49,13 @@ public:
 	{
 		srcImg = v;
 	}
-	void setParams( float thresholdValue, float softnessValue, bool invertValue, bool premultipliedValue )
+	void setParams( float thresholdValue, float softnessValue, bool invertValue, bool matteValue,
+					bool premultipliedValue )
 	{
 		threshold     = thresholdValue;
 		softness      = softnessValue;
 		invert        = invertValue;
+		matte         = matteValue;
 		premultiplied = premultipliedValue;
 	}
 
@@ -61,6 +64,7 @@ protected:
 	float threshold    = 0.15f;
 	float softness     = 0.10f;
 	bool invert        = false;
+	bool matte         = false;
 	/// Whether the clip carries premultiplied colour. Premultiplied pixels are
 	/// unpremultiplied before measuring luminance and re-premultiplied after
 	/// the key, exactly as the GLSL build does; straight pixels keep their RGB
@@ -105,7 +109,7 @@ public:
 				float outR, outG, outB, outA;
 				lumakey::keyPixel( r, g, b, a,
 								   threshold, softness, invert, premultiplied,
-								   outR, outG, outB, outA );
+								   outR, outG, outB, outA, matte );
 
 				dstPix[ 0 ] = quantise( outR );
 				dstPix[ 1 ] = quantise( outG );
@@ -138,6 +142,7 @@ public:
 		threshold = fetchDoubleParam( kParamThreshold );
 		softness  = fetchDoubleParam( kParamSoftness );
 		invert    = fetchBooleanParam( kParamInvert );
+		matte     = fetchBooleanParam( kParamMatte );
 	}
 
 	/// The only parameters this effect responds to a change of are the About
@@ -190,7 +195,7 @@ public:
 		// is 1 everywhere except exactly luma 0), but that is not a guarantee
 		// worth encoding; only the trivially inert case is declared identity.
 		if( threshold->getValueAtTime( args.time ) <= 0.0 && softness->getValueAtTime( args.time ) <= 0.0
-			&& !invert->getValueAtTime( args.time ) )
+			&& !invert->getValueAtTime( args.time ) && !matte->getValueAtTime( args.time ) )
 		{
 			identityClip = srcClip;
 			identityTime = args.time;
@@ -209,6 +214,7 @@ private:
 		processor.setParams( float( threshold->getValueAtTime( args.time ) ),
 							 float( softness->getValueAtTime( args.time ) ),
 							 invert->getValueAtTime( args.time ),
+							 matte->getValueAtTime( args.time ),
 							 premultiplied );
 		processor.setRenderWindow( args.renderWindow );
 		processor.process();
@@ -219,6 +225,7 @@ private:
 	OFX::DoubleParam* threshold    = nullptr;
 	OFX::DoubleParam* softness     = nullptr;
 	OFX::BooleanParam* invert      = nullptr;
+	OFX::BooleanParam* matte       = nullptr;
 };
 
 } // namespace
@@ -281,6 +288,12 @@ void LumaKeyPluginFactory::describeInContext( OFX::ImageEffectDescriptor& desc, 
 	invertParam->setHint( "Key out brights instead of darks." );
 	invertParam->setDefault( false );
 	page->addChild( *invertParam );
+
+	OFX::BooleanParamDescriptor* matteParam = desc.defineBooleanParam( kParamMatte );
+	matteParam->setLabels( "Show Matte", "Show Matte", "Show Matte" );
+	matteParam->setHint( "Show the key itself: white is kept, black is keyed out." );
+	matteParam->setDefault( false );
+	page->addChild( *matteParam );
 
 	// The Stoatworks About block: a read-only credit line and one push button
 	// per link, in a group that starts folded. Last, so it sits under the

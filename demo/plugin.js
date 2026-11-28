@@ -37,6 +37,7 @@ uniform sampler2D InputTexture;
 uniform float Threshold;
 uniform float Softness;
 uniform float Invert;
+uniform float Matte;
 
 in vec2 uv;
 
@@ -66,6 +67,12 @@ void main()
 
 	//Re-premultiply and keep the result inside the LDR range the engine expects.
 	color.rgb = clamp( color.rgb * color.a, vec3( 0.0 ), vec3( color.a ) );
+
+	//Show Matte: the key itself, opaque, white where the picture is kept and
+	//black where it is keyed out -- what you set Threshold and Softness by.
+	if( Matte > 0.5 )
+		color = vec4( vec3( color.a ), 1.0 );
+
 	fragColor = color;
 }
 `;
@@ -90,6 +97,7 @@ function createRenderer(gl, quad) {
       shader.set('Threshold', params.get('threshold'));
       shader.set('Softness', params.get('softness'));
       shader.set('Invert', params.get('invert'));
+      shader.set('Matte', params.get('matte'));
 
       quad.draw();
     },
@@ -131,6 +139,13 @@ mountDemo({
       type: 'boolean',
       default: 0,
       hint: 'Take out the bright pixels instead of the dark ones.',
+    },
+    {
+      id: 'matte',
+      name: 'Show Matte',
+      type: 'boolean',
+      default: 0,
+      hint: 'Show the key itself: white is kept, black is keyed out. What you set Threshold and Softness by.',
     },
   ],
 

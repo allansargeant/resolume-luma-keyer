@@ -123,10 +123,29 @@ Windows  C:\Program Files\Common Files\OFX\Plugins\
 | **Threshold** | 0–1 slider | 0.15 | Luma level at the centre of the key edge. Pixels darker than this are keyed out. |
 | **Softness**  | 0–1 slider | 0.10 | Width of the soft edge around the threshold. `0` = a hard cut, higher = a gradual falloff. |
 | **Invert**    | toggle | Off | Flip the key so that **bright** pixels are removed instead of dark ones. |
+| **Show Matte** | toggle | Off | Show the key itself instead of the keyed picture: white is kept, black is keyed out, grey is the soft edge. For setting Threshold and Softness; turn it off to use the key. |
 
 The effect works on straight (unpremultiplied) colour internally and outputs
 premultiplied colour clamped to the LDR range, matching Resolume's pipeline, so
 it composites cleanly with the layers beneath it.
+
+## Presets in Resolume's own menu
+
+Resolume's preset menu for the effect (the dropdown at the top of its panel)
+carries six starting points: **Key Out Black**, **Hard Cut**, **Soft Falloff**,
+**Add-Blend Look**, **Knock Out Highlights** and **Key Out White**. They set
+Threshold, Softness and Invert; Show Matte isn't part of any of them.
+
+There is nothing to install. The first time Arena or Avenue loads the plugin it
+writes them into `Documents/Resolume Arena/Presets/Video Effects/SW Luma Key/`,
+before Resolume reads that folder, so they're there on the first launch. They are
+ordinary Resolume presets: the plugin only ever replaces one it wrote and you
+haven't changed, so an edited preset keeps your edit and a deleted one stays
+deleted. Delete the whole folder to get them all back, or set
+`STOATWORKS_ARENA_PRESETS=off` to stop the plugin writing anything.
+
+The preset XML is committed under `presets/arena/` and compiled into the plugin.
+Its source is `presets/arena.json`, built by `stoatworks-backend/resolume-presets`.
 
 ## Requirements
 
@@ -186,6 +205,9 @@ CMakeLists.txt          Top-level build: builds the SDK + this MODULE bundle
 cmake/Info.plist.in     Bundle Info.plist template (CFBundlePackageType = BNDL)
 source/LumaKey.h        Plugin class declaration
 source/LumaKey.cpp      Plugin registration, GLSL shader, parameter handling
+source/LumaKeyCore.h    The same key on the CPU, for the OpenFX and FxPlug builds
+source/ArenaPresets.*   Writes the Resolume presets at load (vendored kit)
+presets/                Arena preset source (arena.json) and the XML it builds
 external/ffgl/          Resolume FFGL SDK (git submodule)
 ```
 
@@ -199,6 +221,7 @@ and carries a small GLSL fragment shader. Per pixel it:
 3. Builds a soft key value with `smoothstep(Threshold ± Softness/2, luma)`.
 4. Optionally inverts it, multiplies the existing alpha by the key, and
    re-premultiplies.
+5. With Show Matte on, outputs the resulting alpha as opaque grey instead.
 
 To change the plugin's name or ID, edit the `CFFGLPluginInfo PluginInfo(...)`
 block near the top of `LumaKey.cpp` (the ID must be a unique 4-character string).

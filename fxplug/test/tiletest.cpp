@@ -34,7 +34,7 @@ void check( bool ok, const std::string& what )
 		std::printf( "  ok    %s\n", what.c_str() );
 }
 
-const lumakey::TileState kState{ 0.15f, 0.10f, 0u };
+const lumakey::TileState kState{ 0.15f, 0.10f, 0u, 0u };
 
 /// The reference: straight from the shared core, no layout handling involved.
 void reference( float r, float g, float b, float a, float out[ 4 ] )
@@ -199,11 +199,27 @@ void testKeyBehaviour()
 	check( alphaFor( 128 ) <= alphaFor( 255 ), "mid grey is no more opaque than white" );
 
 	// Invert flips the direction.
-	lumakey::TileState inverted{ 0.15f, 0.10f, 1u };
+	lumakey::TileState inverted{ 0.15f, 0.10f, 1u, 0u };
 	uint8_t src[ 4 ] = { 0, 0, 0, 255 };
 	uint8_t dst[ 4 ] = {};
 	lumakey::keyTile( src, 4, fxsurface::Layout::RGBA8, dst, 4, fxsurface::Layout::RGBA8, 1, 1, inverted );
 	check( dst[ 3 ] == 255, "with Invert on, black is the part that stays" );
+
+	// Show Matte: the key as an opaque grey picture. A keyed-out pixel turns
+	// black, a kept one white, and either way the output is fully opaque.
+	lumakey::TileState matte{ 0.15f, 0.10f, 0u, 1u };
+	uint8_t red[ 4 ] = { 255, 0, 0, 255 };// luma 0.21: kept
+	uint8_t blk[ 4 ] = { 0, 0, 0, 255 };  // luma 0: keyed out
+	uint8_t outRed[ 4 ], outBlk[ 4 ];
+	lumakey::keyTile( red, 4, fxsurface::Layout::RGBA8, outRed, 4, fxsurface::Layout::RGBA8, 1, 1, matte );
+	lumakey::keyTile( blk, 4, fxsurface::Layout::RGBA8, outBlk, 4, fxsurface::Layout::RGBA8, 1, 1, matte );
+	check( outBlk[ 0 ] == 0 && outBlk[ 1 ] == 0 && outBlk[ 2 ] == 0 && outBlk[ 3 ] == 255,
+		   "Show Matte: a keyed-out pixel is opaque black" );
+	check( outRed[ 0 ] == outRed[ 1 ] && outRed[ 1 ] == outRed[ 2 ] && outRed[ 3 ] == 255,
+		   "Show Matte: the matte is grey and opaque, not the picture" );
+	uint8_t keptAlpha[ 4 ];
+	lumakey::keyTile( red, 4, fxsurface::Layout::RGBA8, keptAlpha, 4, fxsurface::Layout::RGBA8, 1, 1, kState );
+	check( outRed[ 0 ] == keptAlpha[ 3 ], "Show Matte: its grey is the alpha the key would have given" );
 }
 
 } // namespace

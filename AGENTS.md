@@ -17,9 +17,18 @@ from it, so dark — or bright — areas of a clip become transparent and let lo
 through. It's a quick way to key black backgrounds, handle add-blend-style content, or make
 shadow/highlight mattes without a dedicated key colour.
 
-**The key maths lives three times** — the GLSL, the OFX C++, the Rust — ten lines each,
-all marked. Change one, change all three. There is no shared core on purpose: the maths is
-smaller than any FFI machinery that would unify it.
+**The key maths lives four times**: the GLSL in `source/LumaKey.cpp`, its copy in
+`demo/plugin.js`, `source/LumaKeyCore.h` (which the OpenFX **and** FxPlug builds both call),
+and the Rust in `adobe/src/lib.rs`. Ten lines each, all marked. Change one, change all four.
+There is no shared core on purpose: the maths is smaller than any FFI machinery that would
+unify it.
+
+**Show Matte** (1.3.7) is the last step in every copy: with it on, the output is the key's
+alpha as opaque grey (`rgb = a, a = 1`). It is a boolean in every host. In FFGL it sits after
+Invert and before About; Resolume stores controls by name, so older compositions still load.
+The FxPlug side (`fxplug/LumaKeyPlugIn.mm`, parameter id 4) was written without the FxPlug SDK
+on hand and **has never been compiled**; `fxplug/test/tiletest.cpp` covers the shared tile
+maths it calls, not the plug-in itself. Build it before trusting it.
 
 C++/GLSL + Rust, CMake + cargo. Public repo.
 
@@ -67,10 +76,39 @@ An Intel Resolume silently failing to load the plugin is the symptom.
 
 ## 5. Testing
 
-There's no automated test rig — verification is loading the plugin in Resolume and looking at
-it. When changing the keying maths, check against content that can actually distinguish right
-from wrong: a gradient plus a mid-grey field will reveal a threshold or curve error that a
-pure black-background clip hides completely.
+There's no automated test of the shader itself; verification is loading the plugin in Resolume
+and looking at it. Show Matte makes that much easier: the matte shows grey where the keyed
+picture over a dark layer looks clean. When changing the keying maths, check against content
+that can actually distinguish right from wrong: a gradient plus a mid-grey field will reveal a
+threshold or curve error that a pure black-background clip hides completely.
+
+What does run without a host:
+
+- `fxplug/test/tiletest.cpp`: the CPU tile maths (`LumaKeyCore.h`), Show Matte included.
+- `../resolume-ofx-bridge/build/ofxprobe --dir build --render com.stoatworks.lumakey --set matte=1`:
+  the OpenFX build loads, lists its controls and renders.
+- `plugin-bench/arena/gate.sh resolume-luma-keyer`: the released FFGL build in Arena, on this
+  Mac or on winlab.
+
+## Arena-native presets (1.3.7)
+
+Six presets in Resolume's own preset menu, written by the plugin itself the first time Arena
+or Avenue loads it. The machinery is the fleet kit in `stoatworks-backend/resolume-presets/`
+(its README is the reference); this repo carries only vendored copies and data:
+
+- `source/ArenaPresets.{h,cpp}` and `cmake/ArenaPresets.cmake` are **vendored**. Fix them in
+  the backend and re-run its `sync.sh <worktree>`; `sync.sh --check` reports drift.
+- `presets/arena.json` is the source, hand-written. `presets/arena-schema.json` is harvested
+  from a running Arena. `presets/arena/**.xml` is built from the two by `arena_presets.py build`
+  and **committed**: the plugin's build needs nothing but CMake, which compiles the XML in.
+- `installBundled()` runs at the end of the constructor, not in `InitGL`, so the presets are on
+  disk before Arena lists them on its first launch. It does nothing outside Arena and Avenue
+  and never throws.
+- `keep: ["Show Matte"]`: no preset stores it.
+
+To change a preset: edit `arena.json`, run `arena_presets.py build <worktree>`, rebuild,
+reinstall, restart Arena, then `arena_presets.py check <worktree>` (and `--port 18080` on
+winlab).
 
 ## 6. Conventions
 

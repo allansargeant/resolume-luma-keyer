@@ -24,7 +24,12 @@ Luma keyer FFGL effect plugin for Resolume Arena/Avenue. C++/GLSL, CMake MODULE 
 - The key maths has FOUR host builds but only THREE hand-synced homes: the GLSL
   in source/LumaKey.cpp, adobe/src/lib.rs, and `source/LumaKeyCore.h` — which the
   OpenFX **and** FxPlug builds both call, so those two cannot drift. Edit the
-  GLSL, edit the Rust, edit the core.
+  GLSL, edit the Rust, edit the core. (Plus the demo's GLSL copy in
+  demo/plugin.js.) Show Matte (1.3.7) is the last step in each.
+- Arena presets: `presets/arena.json` → `arena_presets.py build` (in
+  stoatworks-backend/resolume-presets) → committed `presets/arena/**.xml`, compiled
+  in. `source/ArenaPresets.*` and `cmake/ArenaPresets.cmake` are vendored: fix
+  them in the backend, then `sync.sh`.
 - Match name `STWK Luma Key` is the serialisation key — never change it.
 - Premiere's legacy render path is BGRA where AE's is ARGB; the luminance
   weights are swapped when the host reports PrMr. See lib.rs.

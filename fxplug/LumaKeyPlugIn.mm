@@ -40,6 +40,7 @@ enum {
 	kParamID_Threshold = 1,
 	kParamID_Softness  = 2,
 	kParamID_Invert    = 3,
+	kParamID_Matte     = 4,
 };
 
 // The pixel work lives in LumaKeyTile.h so it can be tested without a host.
@@ -128,6 +129,12 @@ Layout layoutForSurface( IOSurfaceRef surface )
 						  parameterFlags:kFxParameterFlag_DEFAULT] )
 		return NO;
 
+	if( ![params addToggleButtonWithName:@"Show Matte"
+							 parameterID:kParamID_Matte
+							defaultValue:NO
+						  parameterFlags:kFxParameterFlag_DEFAULT] )
+		return NO;
+
 	return YES;
 }
 
@@ -162,10 +169,12 @@ Layout layoutForSurface( IOSurfaceRef surface )
 
 	double threshold = 0.15, softness = 0.10;
 	BOOL invert      = NO;
+	BOOL matte       = NO;
 
 	if( ![params getFloatValue:&threshold fromParameter:kParamID_Threshold atTime:renderTime] ||
 		![params getFloatValue:&softness  fromParameter:kParamID_Softness  atTime:renderTime] ||
-		![params getBoolValue:&invert     fromParameter:kParamID_Invert    atTime:renderTime] )
+		![params getBoolValue:&invert     fromParameter:kParamID_Invert    atTime:renderTime] ||
+		![params getBoolValue:&matte      fromParameter:kParamID_Matte     atTime:renderTime] )
 	{
 		if( error != NULL )
 			*error = [NSError errorWithDomain:FxPlugErrorDomain
@@ -179,6 +188,7 @@ Layout layoutForSurface( IOSurfaceRef surface )
 	state.threshold = float( threshold );
 	state.softness  = float( softness );
 	state.invert    = invert ? 1u : 0u;
+	state.matte     = matte ? 1u : 0u;
 
 	// A fresh NSData every call, as the header requires — this method runs on
 	// several threads at once and the host keeps whatever we hand back.

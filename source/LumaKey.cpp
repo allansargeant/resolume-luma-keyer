@@ -1,5 +1,6 @@
 #include "LumaKey.h"
 
+#include "ArenaPresets.h"
 #include "Diag.h"
 using namespace ffglex;
 
@@ -8,6 +9,7 @@ enum ParamType : FFUInt32
 	PT_THRESHOLD,
 	PT_SOFTNESS,
 	PT_INVERT,
+	PT_MATTE,
 
 	//About. FFGL has no window, so the name, the version and the links are
 	//parameters the host draws. See StoatworksAboutParams.h.
@@ -48,6 +50,7 @@ uniform sampler2D InputTexture;
 uniform float Threshold;
 uniform float Softness;
 uniform float Invert;
+uniform float Matte;
 
 in vec2 uv;
 
@@ -77,12 +80,18 @@ void main()
 
 	//Re-premultiply and keep the result inside the LDR range the engine expects.
 	color.rgb = clamp( color.rgb * color.a, vec3( 0.0 ), vec3( color.a ) );
+
+	//Show Matte: the key itself, opaque, white where the picture is kept and
+	//black where it is keyed out -- what you set Threshold and Softness by.
+	if( Matte > 0.5 )
+		color = vec4( vec3( color.a ), 1.0 );
+
 	fragColor = color;
 }
 )";
 
 LumaKey::LumaKey() :
-	threshold( 0.15f ), softness( 0.10f ), invert( 0.0f )
+	threshold( 0.15f ), softness( 0.10f ), invert( 0.0f ), matte( 0.0f )
 {
 	SetMinInputs( 1 );
 	SetMaxInputs( 1 );
@@ -92,6 +101,7 @@ LumaKey::LumaKey() :
 	SetParamInfof( PT_THRESHOLD, "Threshold", FF_TYPE_STANDARD );
 	SetParamInfof( PT_SOFTNESS, "Softness", FF_TYPE_STANDARD );
 	SetParamInfof( PT_INVERT, "Invert", FF_TYPE_BOOLEAN );
+	SetParamInfof( PT_MATTE, "Show Matte", FF_TYPE_BOOLEAN );
 
 	// The About block. Inline rather than through a helper: SetParamInfo is
 	// protected on CFFGLPlugin, so nothing outside the class can call it.
@@ -105,6 +115,13 @@ LumaKey::LumaKey() :
 	FFGLLog::LogToHost( "Created Luma Key effect" );
 
 	lumakey::diag::init();
+
+	// Write this plugin's Arena-native presets into Resolume's own Presets
+	// folder, once per process, and only inside Arena or Avenue. Here and not
+	// in InitGL: the SDK builds a prototype instance when the plugin loads,
+	// which is before Arena lists its presets, so they appear on the first
+	// launch. Keeps an operator's edits and deletions. See ArenaPresets.h.
+	stoatworks::arena_presets::installBundled( &lumakey::diag::info );
 }
 
 namespace
@@ -175,6 +192,7 @@ FFResult LumaKey::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	shader.Set( "Threshold", threshold );
 	shader.Set( "Softness", softness );
 	shader.Set( "Invert", invert );
+	shader.Set( "Matte", matte );
 
 	quad.Draw();
 
@@ -207,6 +225,9 @@ FFResult LumaKey::SetFloatParameter( unsigned int dwIndex, float value )
 	case PT_INVERT:
 		invert = value;
 		break;
+	case PT_MATTE:
+		matte = value;
+		break;
 
 	default:
 		return FF_FAIL;
@@ -225,6 +246,8 @@ float LumaKey::GetFloatParameter( unsigned int index )
 		return softness;
 	case PT_INVERT:
 		return invert;
+	case PT_MATTE:
+		return matte;
 	}
 
 	return 0.0f;

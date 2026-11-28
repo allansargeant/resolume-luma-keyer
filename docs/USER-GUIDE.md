@@ -7,7 +7,7 @@ alpha from it, so dark areas of a clip go transparent and let the layers below s
 It's the quick way to key out a black background, tame add-blend-style content, or pull a shadow
 or highlight matte, without needing a dedicated key colour.
 
-> **Status:** released at v1.3.6, and it's been **run inside Resolume on real content**. It needs
+> **Status:** released at v1.3.7, and it's been **run inside Resolume on real content**. It needs
 > Resolume Arena or Avenue **7.3.1 or newer**. The same key now also builds for OpenFX hosts and
 > for After Effects and Premiere Pro; see below for where each one goes. The before/after image
 > below is rendered with the plugin's own shader maths rather than captured from Resolume.
@@ -69,7 +69,7 @@ Linux    /usr/OFX/Plugins/
 
 ---
 
-## The two controls
+## The controls
 
 ![Before and after: a colourful clip on a black background, and the same clip with the black keyed to transparency over a checkerboard, showing the soft edge.](demo-before-after.png)
 
@@ -80,6 +80,7 @@ Linux    /usr/OFX/Plugins/
 | **Threshold** | 0.15 | The luma level at the **centre** of the key edge. Pixels darker than this are keyed out. |
 | **Softness** | 0.10 | The **width** of the soft edge around that threshold. `0` is a hard cut; higher is a gradual falloff. |
 | **Invert** | Off | Flips the key so **bright** pixels are removed instead of dark ones. |
+| **Show Matte** | Off | Shows the **key itself** instead of the keyed picture: white is kept, black is keyed out, and grey is the soft edge, partly see-through. |
 
 The one thing to remember: **Threshold is the middle of the ramp, not its start.** Raising
 Softness widens the transition *around* the threshold in both directions, so a high Softness with
@@ -90,13 +91,43 @@ you touch Threshold.
 
 ## Getting a clean key
 
-1. **Set Softness to 0 first.** A hard cut shows you exactly where the threshold is landing;
+1. **Turn Show Matte on.** You're looking at the key now, not the picture: anything that isn't
+   pure white will be at least partly see-through. A key that looks clean over a dark layer can
+   still be grey in places, and the matte shows it.
+2. **Set Softness to 0.** A hard cut shows you exactly where the threshold is landing;
    softness only hides that while you're still deciding.
-2. **Raise Threshold until the background is gone** and no further. Watch the darkest parts of the
-   subject you want to *keep*; they go next.
-3. **Then add Softness**, just enough to lose the stair-stepping on the edge.
+3. **Raise Threshold until the background is black** and no further. Watch the darkest parts of
+   the subject you want to *keep*; they go next.
+4. **Then add Softness**, just enough to lose the stair-stepping on the edge.
+5. **Turn Show Matte off.** Leave it on and the layer shows the matte, not your clip.
 
 For a highlight matte, turn **Invert** on and repeat: the same procedure, working down from white.
+
+---
+
+## Presets
+
+Resolume's own preset menu for the effect (the dropdown at the top of its panel) has six
+starting points:
+
+| Preset | Threshold | Softness | Invert | For |
+|---|---|---|---|---|
+| **Key Out Black** | 0.06 | 0.08 | Off | Content made on true black: takes the black and little else |
+| **Hard Cut** | 0.20 | 0 | Off | A clean binary key, no soft edge |
+| **Soft Falloff** | 0.35 | 0.50 | Off | Darks fade out gradually over a wide range |
+| **Add-Blend Look** | 0.50 | 1.00 | Off | Transparency follows brightness all the way, close to an Add blend |
+| **Knock Out Highlights** | 0.60 | 0.15 | On | Removes the bright parts and keeps the rest |
+| **Key Out White** | 0.90 | 0.10 | On | Content made on white |
+
+Show Matte isn't part of any of them. Luma Key writes them into
+`Documents/Resolume Arena/Presets/Video Effects/SW Luma Key/` (or the Avenue equivalent) the first
+time Resolume loads it, before Resolume reads that folder, so they're there on the first launch
+with nothing to install.
+
+They're ordinary Resolume presets. Luma Key only ever replaces one it wrote and you haven't
+touched: edit one and your version stays, delete one and it stays gone. Delete the whole
+`SW Luma Key` folder to get them all back. To stop Luma Key writing anything there, set the
+environment variable `STOATWORKS_ARENA_PRESETS=off`.
 
 ---
 
@@ -124,7 +155,7 @@ is where a naive luma key usually falls over.
 
 ## Audio reactivity
 
-Both controls are plain floats, so Resolume can drive them from its own audio analysis: the
+Threshold and Softness are plain floats, so Resolume can drive them from its own audio analysis: the
 dropdown beside the parameter, then **FFT**, a band and a gain.
 
 **Threshold** on the low band is a handy trick: the key *opens with the music*, so a
@@ -144,6 +175,8 @@ keeps the arrival from strobing.
 | **Dark fringe on the soft edge** | Shouldn't happen — the output is premultiplied to match Resolume. Worth reporting. |
 | **Nothing keys at all** | The background may not be dark. Try **Invert**, or check the clip actually has the luma range you think. |
 | **Keyed the wrong end of the range** | That is what **Invert** is for. |
+| **The layer shows black and white instead of the clip** | **Show Matte** is on. Turn it off. |
+| **No presets in Resolume's preset menu** | Resolume reads that folder at startup: restart it once after installing. Check `STOATWORKS_ARENA_PRESETS` isn't set to `off`. |
 
 ---
 

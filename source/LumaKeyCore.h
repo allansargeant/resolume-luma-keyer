@@ -44,9 +44,13 @@ inline float keyAlpha( float luma, float threshold, float softness, bool invert 
 /// Premultiplied pixels are unpremultiplied before measuring luminance and
 /// re-premultiplied after the key, exactly as the GLSL build does; straight
 /// pixels keep their RGB and only the alpha is scaled.
+///
+/// With `matte` on, the output is the key itself instead: opaque, grey at the
+/// keyed alpha (white kept, black keyed out), the same in either form.
 inline void keyPixel( float r, float g, float b, float a,
 					  float threshold, float softness, bool invert, bool premultiplied,
-					  float& outR, float& outG, float& outB, float& outA )
+					  float& outR, float& outG, float& outB, float& outA,
+					  bool matte = false )
 {
 	float straightR = r, straightG = g, straightB = b;
 	if( premultiplied && a > 0.0f )
@@ -70,6 +74,12 @@ inline void keyPixel( float r, float g, float b, float a,
 		outR = std::min( straightR * outA, outA );
 		outG = std::min( straightG * outA, outA );
 		outB = std::min( straightB * outA, outA );
+	}
+
+	if( matte )
+	{
+		outR = outG = outB = outA;
+		outA = 1.0f;
 	}
 }
 

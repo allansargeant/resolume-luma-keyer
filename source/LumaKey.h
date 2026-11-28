@@ -32,6 +32,7 @@ private:
 	float threshold;//!< Luma level at the centre of the key edge (0..1).
 	float softness; //!< Width of the soft edge around the threshold (0..1).
 	float invert;   //!< 0 = key out darks, 1 = key out brights.
+	float matte;    //!< 1 = show the key as an opaque greyscale matte.
 
 	/// GetTextParameter hands the host a bare pointer, so the string has to
 	/// outlive the call. See StoatworksAboutParams.h.

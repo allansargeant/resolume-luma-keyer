@@ -1,0 +1,21 @@
+{
+  "SW Luma Key": {
+    "kind": "effect",
+    "uid": "LK01",
+    "keep": ["Show Matte"],
+    "presets": [
+      { "name": "Key Out Black",
+        "params": { "Threshold": 0.06, "Softness": 0.08, "Invert": false } },
+      { "name": "Hard Cut",
+        "params": { "Threshold": 0.2, "Softness": 0.0, "Invert": false } },
+      { "name": "Soft Falloff",
+        "params": { "Threshold": 0.35, "Softness": 0.5, "Invert": false } },
+      { "name": "Add-Blend Look",
+        "params": { "Threshold": 0.5, "Softness": 1.0, "Invert": false } },
+      { "name": "Knock Out Highlights",
+        "params": { "Threshold": 0.6, "Softness": 0.15, "Invert": true } },
+      { "name": "Key Out White",
+        "params": { "Threshold": 0.9, "Softness": 0.1, "Invert": true } }
+    ]
+  }
+}

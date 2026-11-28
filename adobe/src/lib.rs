@@ -24,6 +24,7 @@ enum Params {
     Threshold,
     Softness,
     Invert,
+    Matte,
 }
 
 #[derive(Default)]
@@ -93,6 +94,16 @@ impl AdobePluginGlobal for Plugin {
                 c.set_value(false);
             }),
         )?;
+        // Appended, never inserted: a saved project refers to a parameter by
+        // its position.
+        params.add(
+            Params::Matte,
+            "Show Matte",
+            ae::CheckBoxDef::setup(|c| {
+                c.set_default(false);
+                c.set_value(false);
+            }),
+        )?;
         Ok(())
     }
 
@@ -119,6 +130,7 @@ impl AdobePluginGlobal for Plugin {
                 let threshold = params.get(Params::Threshold)?.as_float_slider()?.value() as f32;
                 let softness = params.get(Params::Softness)?.as_float_slider()?.value() as f32;
                 let invert = params.get(Params::Invert)?.as_checkbox()?.value();
+                let matte = params.get(Params::Matte)?.as_checkbox()?.value();
 
                 // Premiere's legacy path is BGRA in ARGB clothing; only the
                 // luminance weights care.
@@ -169,6 +181,12 @@ impl AdobePluginGlobal for Plugin {
                         let luma = (wr * r + 0.7152 * g + wb * b) / max;
                         let out_a = (a / max) * key_alpha(luma, threshold, softness, invert);
                         let new_alpha = (out_a * max).round();
+                        // Show Matte: the key itself, opaque grey.
+                        let (r, g, b, new_alpha) = if matte {
+                            (new_alpha, new_alpha, new_alpha, max)
+                        } else {
+                            (r, g, b, new_alpha)
+                        };
 
                         match out_pixel {
                             ae::GenericPixelMut::Pixel8(out) => {
