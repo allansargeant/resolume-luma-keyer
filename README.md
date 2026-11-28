@@ -44,17 +44,17 @@ been checked on the plugin is in the status note at the top of the
 
 ## Download
 
-**[v1.3.6](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/tag/v1.3.6)** — prebuilt for macOS, Windows and Linux. Pick your platform:
+**[v1.3.7](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/tag/v1.3.7)** — prebuilt for macOS, Windows and Linux. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`luma-key-1.3.6-macos-universal.dmg`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/download/v1.3.6/luma-key-1.3.6-macos-universal.dmg) | 180 KB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`luma-key-macos-universal.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-macos-universal.zip) | 147 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`luma-key-1.3.7-macos-universal.dmg`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/download/v1.3.7/luma-key-1.3.7-macos-universal.dmg) | 219 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`luma-key-macos-universal.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-macos-universal.zip) | 182 KB |
 | Universal (Apple Silicon + Intel) · .zip archive (After Effects & Premiere) | [`luma-key-adobe-macos-universal.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-adobe-macos-universal.zip) | 354 KB |
-| Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`luma-key-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-ofx-macos-universal.zip) | 219 KB |
+| Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`luma-key-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-ofx-macos-universal.zip) | 214 KB |
 
 </details>
 
@@ -63,8 +63,8 @@ been checked on the plugin is in the status note at the top of the
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`luma-key-1.3.6-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/download/v1.3.6/luma-key-1.3.6-windows-x86_64-setup.exe) | 207 KB |
-| x64 · .zip archive | [`luma-key-windows-x86_64.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-windows-x86_64.zip) | 98 KB |
+| x64 · .exe installer | [`luma-key-1.3.7-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/download/v1.3.7/luma-key-1.3.7-windows-x86_64-setup.exe) | 250 KB |
+| x64 · .zip archive | [`luma-key-windows-x86_64.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-windows-x86_64.zip) | 124 KB |
 | x64 · .zip archive (After Effects & Premiere) | [`luma-key-adobe-windows-x86_64.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-adobe-windows-x86_64.zip) | 77 KB |
 | x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`luma-key-ofx-windows-x86_64.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-ofx-windows-x86_64.zip) | 58 KB |
 
@@ -75,7 +75,7 @@ been checked on the plugin is in the status note at the top of the
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`luma-key-ofx-linux-x86_64.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-ofx-linux-x86_64.zip) | 693 KB |
+| x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`luma-key-ofx-linux-x86_64.zip`](https://github.com/stoatworks-labs/resolume-luma-keyer/releases/latest/download/luma-key-ofx-linux-x86_64.zip) | 694 KB |
 
 </details>
 
